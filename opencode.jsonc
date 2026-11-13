@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Global "flight deck": planner -> orchestrator -> executor + specialists.
+  // Agent definitions live in ./agents/ (Markdown).
+  "experimental": {
+    // Gives every agent the todowrite tool. The planner and orchestrator use it
+    // as their mission ledger.
+    "todo": true,
+  },
+
+  // Always-loaded pointer to the official V2 documentation index.
+  "instructions": ["https://opencode.ai/docs/llms.txt"],
+
+  // Local snapshot of https://opencode.ai/docs (see docs/README.md).
+  // Descriptions are advertised to agents automatically.
+  "references": {
+    "opencode-docs": {
+      "path": "~/.config/opencode/docs/opencode",
+      "description": "Local snapshot of the official OpenCode V2 docs. Read index.md or llms.txt first, then the matching page. Use this for any question about OpenCode configuration, agents, permissions, tools, plugins, MCP, or the API.",
+    },
+  },
+
+  // Small safety net that applies to every agent. Agent-specific rules can
+  // still override these where that makes sense.
+  "permissions": [
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git push --force*", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+  ],
+}

@@ -1,0 +1,10 @@
+# Local service password — never commit
+service.json
+
+# Generated docs snapshot (refresh with docs/refresh-opencode-docs.sh)
+docs/opencode/
+
+# Local noise
+node_modules/
+*.log
+.DS_Store
