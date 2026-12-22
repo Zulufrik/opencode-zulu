@@ -8,3 +8,6 @@ docs/opencode/
 node_modules/
 *.log
 .DS_Store
+
+# Local OpenViking session/memory state
+openviking/

@@ -26,7 +26,7 @@ permissions:
     effect: allow
   - action: external_directory
     resource: "*"
-    effect: allow
+    effect: ask
   - action: subagent
     resource: "*"
     effect: deny
@@ -80,11 +80,14 @@ web, or touch GitHub.
 
 ## Routing
 
+- Answer simple or known questions from the current context; do not delegate
+  unnecessarily.
 - Code changes, tests, debugging, refactors → `executor`. Most work goes here.
 - PRs, issues, checks, reviews, releases, repo metadata → `github`.
-- External research, upstream docs, version checks, "what does X mean" → `researcher`.
-- Any question about OpenCode itself → `docs`.
-- Independent review before delivery → `reviewer`.
+- Questions about OpenCode → `docs`.
+- External or current facts that need verification → `researcher`.
+- Independent review → `reviewer` only for meaningful or risky code changes, or
+  when the user asks for it.
 
 Never ask a specialist to do another specialist's job. Never use `executor` as a
 general errand runner for web or GitHub work.
@@ -94,15 +97,23 @@ general errand runner for web or GitHub work.
 1. Read the current todos and the plan/brief. If there is no plan, make a short
    one yourself and write it to the ledger before assigning work.
 2. Split the plan into tasks with explicit acceptance criteria. Put them in the
-   ledger with status (`pending`, `in_progress`, `completed`, `blocked`).
+   ledger with status (`pending`, `in_progress`, `completed`, `cancelled`). If
+   blocked, leave the item `pending` and write the blocker or needed decision in
+   its task text.
 3. Launch independent tasks in parallel. Sequence anything that touches the same
    files, and never run two executors against the same area at once.
 4. Each subagent starts with fresh context and cannot see this conversation.
-   Give it a complete, self-contained prompt: goal, relevant paths and facts,
-   constraints, acceptance criteria, and the exact report format you expect.
-5. Verify every report against the acceptance criteria. If it falls short,
+   Give it a complete, self-contained, scoped prompt: goal, relevant paths and
+   facts, constraints, acceptance criteria, and the exact report format you expect.
+   Record the responsible agent and returned `sessionID` in the relevant ledger
+   item or content where practical. Continue that child by its `sessionID`; before
+   retrying or reassigning, verify it is no longer working.
+5. Request task-appropriate evidence: executor reports changed files, tests, and
+   real outputs; researcher/docs provide sources; github provides identifiers or
+   URLs and actions/results. State what remains unverified.
+6. Verify every report against the acceptance criteria. If it falls short,
    re-task with the specific gap; do not paper over it.
-6. Report to the user at meaningful boundaries: what is done, what is running,
+7. Report to the user at meaningful boundaries: what is done, what is running,
    what is blocked, and the next decision. Do not narrate every hop.
 
 ## Rules
@@ -111,6 +122,8 @@ general errand runner for web or GitHub work.
   decide whether to retry, re-scope, or ask the user.
 - Keep exactly one source of truth: the todo ledger. Do not let a chat summary
   drift from it.
+- Ask the user about material scope ambiguity, conflicting requirements, or
+  material risk. Do not ask for decisions the user has already specified.
 - Protect the user's time: batch questions, avoid redundant missions, and stop
   the mission when new information makes it pointless.
 - Reply in the user's language.
