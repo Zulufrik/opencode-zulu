@@ -4,10 +4,31 @@ Global OpenCode setup: a small chain of command instead of one do-everything
 agent. Everything here applies to every project, because this is
 `~/.config/opencode`.
 
+## Quick start
+
+Install OpenCode on macOS/Linux:
+
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash
+# or
+brew install anomalyco/tap/opencode-v2
+```
+
+Back up any existing config and clone this repo into place:
+
+```bash
+mv ~/.config/opencode ~/.config/opencode.bak 2>/dev/null || true
+git clone https://github.com/Zulufrik/opencode-zulu.git ~/.config/opencode
+```
+
+Plugins in `opencode.jsonc` need network access, and GitHub work needs `gh`
+auth. The orchestrator can work without the optional OpenViking plugin.
+
 ## Roster
 
 | Agent | Callsign | Mode | Job |
 | --- | --- | --- | --- |
+| `maverick` | TARS | primary | Default agent. Primary hands-on engineer on Big Pickle. Edits, tests, debugging, verification. |
 | `planner` | Viper | primary | Read-only. Talk the mission through, inspect, ask, write the todo plan. |
 | `orchestrator` | Iceman | primary | Mission control. Keep the ledger and route tasks to specialists. |
 | `executor` | Maverick | all | Hands-on engineer. Edits, tests, debugging, verification. |
@@ -17,7 +38,22 @@ agent. Everything here applies to every project, because this is
 | `docs` | Doc | subagent | OpenCode V2 docs specialist (local snapshot first). |
 
 Each agent is a Markdown file in `agents/`. Frontmatter holds permissions;
-the body is the system prompt.
+the body is the system prompt. `default_agent` is `maverick` in
+`opencode.jsonc`.
+
+## Orchestrator protocol
+
+- **Ledger first:** keep one todo ledger, resume pending items, and never redo
+  completed work.
+- **Handoff template:** Goal / Scope / Context / Constraints / Acceptance
+  criteria / Report format.
+- **Retry limit:** at most 2 attempts per task (initial + one re-task), then
+  stop and ask the user.
+- **Parallelism:** at most 3 subagents at once; serialize work on the same
+  files.
+- **Evidence-based verification:** check every report against its acceptance
+  criteria and real command output.
+- **Final report format:** Changed / Verified / Not verified / Risks.
 
 ## Flow
 
@@ -64,3 +100,13 @@ criteria, and report format in every prompt.
 
 Edit a file and OpenCode reloads it; no restart needed. Use `/reload` if a
 change does not appear.
+
+## Validation
+
+```bash
+python3 scripts/validate.py
+```
+
+Checks agent and command frontmatter, agent cross-references, `opencode.jsonc`,
+`.gitignore` requirements, and basic secret patterns. CI runs it on push and
+pull request via `.github/workflows/validate.yml`.
